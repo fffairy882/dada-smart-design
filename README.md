@@ -4,8 +4,11 @@
 
 一句话：用户输入一句设计需求，四个智能体分工协作，机理规则逐条校验，人最终拍板签字，导出可追溯的设计包。
 
+## GitHub 仓库
+https://github.com/fffairy882/dada-smart-design （公开库）
+
 ## 在线演示
-> 待部署后填写在线地址（deploy.md 有部署步骤）
+> 待启用 GitHub Pages 后填写地址。启用方法：仓库 Settings → Pages → Source 选 `main` 分支 `/root`，把 `src/index.html` 复制到根目录后保存，即得 `https://fffairy882.github.io/dada-smart-design/`。详见 `docs/deploy.md`。
 
 ## 功能
 - 自然语言需求 → 参数化设计（支持 3 个预置示例 + 自由输入）
