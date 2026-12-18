@@ -1,0 +1,92 @@
+{
+  "project": "搭搭 DADA",
+  "updated": "2026-12-18",
+  "schema_version": 2,
+  "states": ["pending", "in_progress", "review", "done", "blocked"],
+  "state_rule": "pending → in_progress → review → done；卡住则置 blocked 并写 blocked_by；不许跳级，done 必须有 evidence",
+  "fields": {
+    "id": "任务号，T01 递增，永不复用",
+    "title": "动词开头，一句话说清做什么",
+    "phase": "所属阶段：setup / vertical-slice / core / boundary / integration",
+    "owner": "负责人，只能是 A / B / C 之一，不许两人共担",
+    "depends_on": "依赖的任务号数组，空数组表示可立即开工",
+    "blocked_by": "卡在哪、需要谁解决；为空表示未卡",
+    "deliverable": "交付物落在哪个文件或目录",
+    "acceptance": "验收步骤，每条可执行、可观察，含失败情形",
+    "evidence": "证据位置，docs/evidence/<任务号>.md",
+    "status": "状态，见 states 与 state_rule"
+  },
+  "role_map": {
+    "A": "P0 主控 + P4 独立评审（不写业务代码）",
+    "B": "P1 设计内核 + P3 平台与数据",
+    "C": "P2 交互前端 + 设计知识 owner"
+  },
+  "tasks": [
+    {
+      "id": "T01", "title": "填项目说明", "phase": "setup", "owner": "A",
+      "depends_on": [], "blocked_by": "", "deliverable": "项目说明.md 第一节三项填满",
+      "acceptance": ["做什么/给谁用/最后得到什么三项均有内容无占位符", "角色边界表已按 3 人实际调整", "另一名成员通读无自相矛盾"],
+      "evidence": "", "status": "done"
+    },
+    {
+      "id": "T02", "title": "写需求规格", "phase": "setup", "owner": "A",
+      "depends_on": ["T01"], "blocked_by": "", "deliverable": "docs/specs/spec.md 全文",
+      "acceptance": ["首版用户能做成什么 3-5 条且动词开头", "明确不做至少 3 条并写原因", "全文不出现技术选型或代码"],
+      "evidence": "", "status": "done"
+    },
+    {
+      "id": "T03", "title": "建飞书任务看板", "phase": "setup", "owner": "A",
+      "depends_on": ["T02"], "blocked_by": "", "deliverable": "飞书多维表格一张，字段与本文件对齐",
+      "acceptance": ["字段与 fields 一致", "状态选项与 states 一致", "任务条数与本文件相同"],
+      "evidence": "", "status": "pending"
+    },
+    {
+      "id": "T04", "title": "初始化 GitHub 仓库", "phase": "setup", "owner": "A",
+      "depends_on": ["T01"], "blocked_by": "", "deliverable": "本地仓库 + 远端 + 首次提交",
+      "acceptance": ["main 分支首次提交完成", ".gitignore 已提交", "另外两名成员各 clone 并推送一次空提交", "每人 user.name/email 各不相同"],
+      "evidence": "", "status": "pending"
+    },
+    {
+      "id": "T05", "title": "定义接口契约", "phase": "setup", "owner": "B",
+      "depends_on": ["T02"], "blocked_by": "", "deliverable": "docs/design/design.md 接口契约一节",
+      "acceptance": ["每个接口有 JSON 示例与字段表（含单位、取值范围、错误返回）", "至少含成功与失败两种返回形态", "A 确认凭此能开工", "契约变更流程已写明"],
+      "evidence": "", "status": "done"
+    },
+    {
+      "id": "T06", "title": "写设计规则库", "phase": "setup", "owner": "C",
+      "depends_on": ["T02"], "blocked_by": "", "deliverable": "docs/design/rules.md",
+      "acceptance": ["每条规则含含义/约束/判定/依据", "等级约定明确", "B 确认凭此能写出 validate 算法"],
+      "evidence": "", "status": "done"
+    },
+    {
+      "id": "T07", "title": "实现内核与智能体流水线", "phase": "vertical-slice", "owner": "B",
+      "depends_on": ["T05", "T06"], "blocked_by": "", "deliverable": "index.html 中 parseIntent/genPlans/validate/runAgents",
+      "acceptance": ["三组预置示例均能解析出合法参数", "生成 3 套方案且字段齐全", "4 条规则判定正确，越界钳制生效", "node 语法检查通过"],
+      "evidence": "docs/evidence/T07.md", "status": "done"
+    },
+    {
+      "id": "T08", "title": "搭交互前端与三张看板", "phase": "vertical-slice", "owner": "C",
+      "depends_on": ["T05"], "blocked_by": "", "deliverable": "index.html 全部界面与 render 函数",
+      "acceptance": ["参数面板、方案卡、看板 tab、签字按钮均可点击", "只用契约字段，无自创字段", "实际点通一遍并截图归档"],
+      "evidence": "docs/evidence/T08.md", "status": "done"
+    },
+    {
+      "id": "T09", "title": "跑通最窄链路并导出设计包", "phase": "core", "owner": "B",
+      "depends_on": ["T07", "T08"], "blocked_by": "", "deliverable": "完整交互 + 导出 JSON",
+      "acceptance": ["输入需求→生成→校验→签字→导出全链路跑通", "导出 JSON 含六个必需字段", "决策日志记录完整"],
+      "evidence": "docs/evidence/T09.md", "status": "in_progress"
+    },
+    {
+      "id": "T10", "title": "部署上线", "phase": "integration", "owner": "A",
+      "depends_on": ["T09", "T04"], "blocked_by": "", "deliverable": "可访问的在线地址 + docs/deploy.md",
+      "acceptance": ["干净浏览器访问在线地址成功", "在线环境三 preset 均能生成方案", "地址写入 README"],
+      "evidence": "docs/evidence/T10.md", "status": "pending"
+    },
+    {
+      "id": "T11", "title": "独立评审", "phase": "integration", "owner": "A",
+      "depends_on": ["T10"], "blocked_by": "", "deliverable": "docs/review/<日期>.md",
+      "acceptance": ["对照 spec 逐条判断实现差距", "每个问题带文件行号/触发条件/严重度", "只审不改，不审自己写的文档"],
+      "evidence": "", "status": "pending"
+    }
+  ]
+}
